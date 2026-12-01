@@ -1,5 +1,5 @@
 # Aristaeus Local Development Database
-# PostgreSQL configuration to match Aurora Serverless behavior
+# PostgreSQL configuration to match the production RDS instance
 
 services:
   postgres:
