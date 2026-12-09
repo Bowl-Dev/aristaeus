@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, waitFor } from '@testing-library/svelte';
+import { render, waitFor, fireEvent } from '@testing-library/svelte';
 import { locale, waitLocale } from 'svelte-i18n';
 
 const { getCheckoutStatusMock, FakeApiError } = vi.hoisted(() => {
@@ -53,6 +53,25 @@ describe('/order', () => {
 		expect(container.textContent).toContain('Volver al inicio');
 	});
 
+	it('tells a delivery customer how to pay: total, QR, Nequi number and instruction', async () => {
+		getCheckoutStatusMock.mockResolvedValue(received);
+		const { container, getByRole } = visit('?c=chk-1');
+		await waitFor(() => expect(container.textContent).toContain('Total a pagar'));
+		expect(container.textContent).toMatch(/\$\s?9\.000/);
+		expect(container.querySelector('img[src$="/nequi-qr.jpeg"]')?.getAttribute('alt')).toContain(
+			'Nequi'
+		);
+		expect(container.textContent).toContain('302 789 0791');
+		expect(container.textContent).toContain(
+			'Paga por Nequi y envía el comprobante por WhatsApp con tu número de pedido AG-4342'
+		);
+		const writeText = vi.fn().mockResolvedValue(undefined);
+		Object.assign(navigator, { clipboard: { writeText } });
+		await fireEvent.click(getByRole('button', { name: 'Copiar' }));
+		expect(writeText).toHaveBeenCalledWith('3027890791');
+		await waitFor(() => expect(container.textContent).toContain('¡Copiado!'));
+	});
+
 	it('shows the pickup point and date for a pickup checkout', async () => {
 		getCheckoutStatusMock.mockResolvedValue({
 			...received,
@@ -64,6 +83,9 @@ describe('/order', () => {
 		expect(container.textContent).toContain('Fecha y hora');
 		expect(container.textContent).toContain('miércoles, 2 de septiembre · 12:00 – 14:00');
 		expect(container.textContent).not.toContain('Tiempo estimado');
+		expect(container.textContent).toContain('Pago en el punto de recogida');
+		expect(container.querySelector('img[src$="/nequi-qr.jpeg"]')).toBeNull();
+		expect(container.textContent).not.toContain('Total a pagar');
 	});
 
 	it('links WhatsApp with the AG number prefilled', async () => {

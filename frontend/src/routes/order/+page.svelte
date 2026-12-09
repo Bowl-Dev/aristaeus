@@ -4,15 +4,29 @@
 	import { onMount } from 'svelte';
 	import { _, locale } from 'svelte-i18n';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { base, resolve } from '$app/paths';
 	import { getCheckoutStatus } from '$lib/api/client';
 	import type { CheckoutStatusResponse } from '$lib/types';
 	import { formatPickupDate } from '$lib/utils/checkout';
-	import { ALGRAMO_WHATSAPP } from '$lib/constants';
+	import { formatCOP } from '$lib/utils/bowl';
+	import { ALGRAMO_WHATSAPP, NEQUI_NUMBER } from '$lib/constants';
 	import Button from '$lib/components/atoms/Button.svelte';
 
 	let checkout = $state<CheckoutStatusResponse | null>(null);
 	let loading = $state(true);
+	let copied = $state(false);
+
+	const nequiDisplay = NEQUI_NUMBER.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+
+	async function copyNequi() {
+		try {
+			await navigator.clipboard.writeText(NEQUI_NUMBER);
+			copied = true;
+			setTimeout(() => (copied = false), 2000);
+		} catch {
+			// Clipboard blocked: the number is still visible to copy by hand.
+		}
+	}
 
 	onMount(async () => {
 		const checkoutId = new URLSearchParams(window.location.search).get('c');
@@ -105,6 +119,35 @@
 				<p class="m-0 text-center text-sm font-semibold text-dark-green">
 					{$_('pickup.payNote')}
 				</p>
+			{:else}
+				<div
+					class="flex flex-col items-center gap-4 rounded-2xl bg-warm-beige px-5 py-5 text-center"
+				>
+					<div class="flex flex-col gap-1">
+						<p class="m-0 text-xs text-text-muted">{$_('order.payment.total')}</p>
+						<p class="m-0 text-2xl font-bold text-dark-green">{formatCOP(checkout.total)}</p>
+					</div>
+					<img
+						src={`${base}/nequi-qr.jpeg`}
+						alt={$_('order.payment.qrAlt')}
+						width="200"
+						height="280"
+						class="rounded-xl"
+					/>
+					<div class="flex items-center gap-3">
+						<span class="text-lg font-bold text-text-black">{nequiDisplay}</span>
+						<button
+							type="button"
+							onclick={copyNequi}
+							class="rounded-full border border-dark-green px-3 py-1 text-xs font-semibold text-dark-green"
+						>
+							{$_(copied ? 'order.payment.copied' : 'order.payment.copy')}
+						</button>
+					</div>
+					<p class="m-0 text-sm leading-6 text-text-black">
+						{$_('order.payment.instruction', { values: { number: checkout.orderNumber } })}
+					</p>
+				</div>
 			{/if}
 		{/if}
 
