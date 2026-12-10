@@ -292,9 +292,9 @@
 			"title": "Why might the delivery fee be different? 🛵",
 			"p1": "At alGramo we calculate your delivery fee from the area of Bogotá you're in, using an average of our delivery partners' rates as a reference.",
 			"p2": "We work with external couriers such as Yango, whose prices can change with demand, availability and other factors.",
-			"p3": "So when you track your order, you might see a different amount from what you paid at alGramo, either higher or lower.",
+			"p3": "So when you track your order, you might see a different amount from what you will pay at alGramo, either higher or lower.",
 			"calloutTitle": "What happens to the difference?",
-			"calloutBefore": "The amount you paid at checkout ",
+			"calloutBefore": "The amount you will pay at checkout ",
 			"calloutBold": "does not change",
 			"calloutAfter": ". If the courier charges more, alGramo covers the difference. If it charges less, the rate you accepted when placing your order stays the same.",
 			"closing": "💚 This way you know what you'll pay from the start, with no surprises or extra charges when the courier's rate changes!",
@@ -698,6 +698,13 @@
 			"eyebrow": "Order not found",
 			"title": "We couldn't find your order",
 			"message": "The link is invalid or the order doesn't exist. If you already placed your order, message us and we'll look into it."
+		},
+		"payment": {
+			"total": "Total to pay",
+			"qrAlt": "Nequi / Bre-B QR code to pay Juan Cuellar, key 302 789 0791",
+			"copy": "Copy",
+			"copied": "Copied!",
+			"instruction": "Pay with Nequi and send the receipt on WhatsApp with your order number AG-{number}"
 		},
 		"pickupPoint": "Pickup point",
 		"pickupDate": "Date and time",
