@@ -20,7 +20,7 @@ The earlier robot subsystem in this repo (removed 2026-09-17) never connected to
 ┌─────────────────────┐         ┌──────────────────────────────────┐
 │   GitHub Pages      │         │           AWS                    │
 │   (Static Frontend) │  HTTPS  │                                  │
-│                     │ ──────► │  API Gateway → Lambda → Aurora   │
+│                     │ ──────► │  API Gateway → Lambda → RDS      │
 │   SvelteKit         │         │              (Prisma)            │
 │   adapter-static    │         │         (Terraform)              │
 └─────────────────────┘         └──────────────────────────────────┘
@@ -31,7 +31,7 @@ The earlier robot subsystem in this repo (removed 2026-09-17) never connected to
 - **GitHub Pages**: Free hosting, no domain commitment needed for early development
 - **AWS Lambda + API Gateway**: Serverless, pay-per-use, scales automatically
 - **Terraform**: Infrastructure as code for AWS deployments
-- **Aurora Serverless**: PostgreSQL-compatible, scales to near-zero, Prisma support
+- **RDS PostgreSQL**: a single managed PostgreSQL instance (`aristaeus-db`), Prisma support
 
 ---
 
@@ -47,7 +47,7 @@ The earlier robot subsystem in this repo (removed 2026-09-17) never connected to
 - **Infrastructure:** Terraform
 - **Local Development:** Express dev server wrapping Lambda handlers
 - **ORM:** Prisma
-- **Database:** PostgreSQL (Aurora Serverless v2 recommended)
+- **Database:** PostgreSQL (AWS RDS instance)
 - **Validation:** Zod
 - **Shared Types:** `@aristaeus/shared` package
 - **Linting:** ESLint + Prettier with Husky pre-commit hooks
@@ -119,7 +119,7 @@ aristaeus/
 │   ├── package.json                   # Backend dependencies
 │   ├── tsconfig.json                  # Backend TypeScript config
 │   ├── .env.local                     # Docker PostgreSQL connection (committed)
-│   ├── .env.hosted.example            # Template for Aurora credentials
+│   ├── .env.hosted.example            # Template for RDS credentials
 │   ├── prisma/
 │   │   ├── schema.prisma              # Database schema
 │   │   ├── seed.ts                    # Database seed script (ingredients)
@@ -311,8 +311,8 @@ Three development configurations are available:
 | Mode              | Command                | Frontend       | Backend        | Database          |
 | ----------------- | ---------------------- | -------------- | -------------- | ----------------- |
 | **Local**         | `npm run dev:local`    | localhost:5173 | localhost:3000 | Docker PostgreSQL |
-| **Hybrid**        | `npm run dev:hybrid`   | localhost:5173 | localhost:3000 | AWS Aurora        |
-| **Frontend-only** | `npm run dev:frontend` | localhost:5173 | AWS Lambda     | AWS Aurora        |
+| **Hybrid**        | `npm run dev:hybrid`   | localhost:5173 | localhost:3000 | AWS RDS           |
+| **Frontend-only** | `npm run dev:frontend` | localhost:5173 | AWS Lambda     | AWS RDS           |
 
 ```bash
 # Full local development (Docker DB required)
@@ -391,7 +391,7 @@ Environment files are managed by npm scripts. Use development modes instead of e
 | File                   | Purpose                      | Committed                              |
 | ---------------------- | ---------------------------- | -------------------------------------- |
 | `backend/.env.local`   | Docker PostgreSQL connection | Yes                                    |
-| `backend/.env.hosted`  | Aurora credentials           | No (create from `.env.hosted.example`) |
+| `backend/.env.hosted`  | RDS credentials              | No (create from `.env.hosted.example`) |
 | `frontend/.env.local`  | Local backend URL            | Yes                                    |
 | `frontend/.env.hosted` | AWS API Gateway URL          | No (create from `.env.hosted.example`) |
 
@@ -489,7 +489,7 @@ Full schema: See `backend/prisma/schema.prisma`
 1. **Prerequisites:**
    - AWS CLI configured with appropriate credentials
    - Terraform installed (`brew install terraform` or download from terraform.io)
-   - Aurora Serverless database provisioned
+   - RDS PostgreSQL database provisioned
 
 2. **Build Lambda package:**
 

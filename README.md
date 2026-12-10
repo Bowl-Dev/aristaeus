@@ -24,7 +24,7 @@ A bowl ordering system: users customize bowls through a web interface, orders ar
 ┌─────────────────────┐         ┌──────────────────────────────────┐
 │   GitHub Pages      │         │           AWS                    │
 │   (Static Frontend) │  HTTPS  │                                  │
-│                     │ ──────► │  API Gateway → Lambda → Aurora   │
+│                     │ ──────► │  API Gateway → Lambda → RDS      │
 │   SvelteKit         │         │              (Prisma)            │
 │   adapter-static    │         │         (Terraform)              │
 └─────────────────────┘         └──────────────────────────────────┘
@@ -32,7 +32,7 @@ A bowl ordering system: users customize bowls through a web interface, orders ar
 
 **Frontend:** SvelteKit 2.0 + TypeScript + Svelte 5 runes, deployed to GitHub Pages
 **Backend:** AWS Lambda + API Gateway, deployed via Terraform
-**Database:** PostgreSQL (Aurora Serverless v2)
+**Database:** PostgreSQL (AWS RDS)
 **Infrastructure:** Terraform for IaC, GitHub Actions for CI/CD
 
 ---
@@ -74,7 +74,7 @@ Three development configurations are available:
 | Mode         | Command                | Description                                 |
 | ------------ | ---------------------- | ------------------------------------------- |
 | **Local**    | `npm run dev:local`    | Full local stack with Docker PostgreSQL     |
-| **Hybrid**   | `npm run dev:hybrid`   | Local backend with hosted Aurora database   |
+| **Hybrid**   | `npm run dev:hybrid`   | Local backend with hosted RDS database      |
 | **Frontend** | `npm run dev:frontend` | Frontend only, connecting to hosted backend |
 
 ### Local Development (Recommended)
@@ -100,13 +100,13 @@ This starts:
 
 ### Hybrid Development
 
-Use the local backend with the hosted Aurora database (useful for testing against production data):
+Use the local backend with the hosted RDS database (useful for testing against production data):
 
 ```bash
 # 1. Create config from template
 cp backend/.env.hosted.example backend/.env.hosted
 
-# 2. Edit backend/.env.hosted with your Aurora credentials
+# 2. Edit backend/.env.hosted with your RDS credentials
 
 # 3. Start development
 npm run dev:hybrid
