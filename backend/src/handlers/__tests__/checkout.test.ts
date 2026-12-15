@@ -120,6 +120,18 @@ describe('checkout handlers', () => {
 			expect(response.body).toContain('ordersPaused');
 		});
 
+		it('accepts orders while paused when today is outside the closure dates', async () => {
+			vi.mocked(prisma.storeConfig.findFirst).mockResolvedValue({
+				ordersPaused: true,
+				closedFrom: new Date('2099-01-01T00:00:00Z'),
+				closedUntil: null
+			} as never);
+			vi.mocked(prisma.pickupPoint.findUnique).mockResolvedValue(unal as never);
+			await call(createCheckout, pickupRequest);
+
+			expect(prisma.$transaction).toHaveBeenCalled();
+		});
+
 		it('uses the saved weekly hours over the default', async () => {
 			vi.mocked(prisma.storeConfig.findFirst).mockResolvedValue({
 				ordersPaused: false,

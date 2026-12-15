@@ -48,7 +48,9 @@ export {
 	MAX_CART_BOWLS,
 	roundToNearestCoin,
 	capacityWeightG,
-	isOpenAt
+	isOpenAt,
+	isClosedOn,
+	bogotaDate
 } from '@aristaeus/shared';
 
 // ponytail: BOWL_SIZE_LABELS and DRESSING_CONTAINER_GRAMS have no callers, and the

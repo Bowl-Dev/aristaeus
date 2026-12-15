@@ -1,11 +1,41 @@
 <script lang="ts">
-	import { _ } from 'svelte-i18n';
+	import { _, json, locale } from 'svelte-i18n';
 	import CenterModal from './organisms/CenterModal.svelte';
 	import type { WeeklyHours } from '$lib/types';
 
 	// With `weeklyHours` this is the "closed, outside service hours" variant (ENG-117);
-	// without it, the manual-pause message.
-	let { onDismiss, weeklyHours }: { onDismiss: () => void; weeklyHours?: WeeklyHours } = $props();
+	// without it, the manual-pause message: the admin's `message` (ENG-175) or the default
+	// copy, plus "Volvemos el …" when `reopensOn` (YYYY-MM-DD) is set.
+	let {
+		onDismiss,
+		weeklyHours,
+		message,
+		reopensOn
+	}: {
+		onDismiss: () => void;
+		weeklyHours?: WeeklyHours;
+		message?: string | null;
+		reopensOn?: string | null;
+	} = $props();
+
+	const paragraphs = $derived(
+		message
+			? message
+					.split('\n')
+					.map((p) => p.trim())
+					.filter(Boolean)
+			: ($json('pause.body') as string[])
+	);
+	// UTC midnight + timeZone UTC so the date never shifts a day.
+	const reopenDate = $derived(
+		reopensOn &&
+			new Date(`${reopensOn}T00:00:00Z`).toLocaleDateString($locale ?? 'es', {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long',
+				timeZone: 'UTC'
+			})
+	);
 
 	// Monday-first lines, consecutive days with the same ranges grouped: "Lun – Vie: 9:30 – 15:00, 17:00 – 19:30".
 	const hourLines = $derived.by(() => {
@@ -80,9 +110,14 @@
 				{/each}
 			</ul>
 		{:else}
-			{#each $_('pause.body') as paragraph, i (i)}
+			{#each paragraphs as paragraph, i (i)}
 				<p class="m-0 text-base leading-[1.6] text-pure-white">{paragraph}</p>
 			{/each}
+			{#if reopenDate}
+				<p class="m-0 text-base font-semibold leading-[1.6] text-pure-white">
+					{$_('pause.reopensOn', { values: { date: reopenDate } })}
+				</p>
+			{/if}
 		{/if}
 	</div>
 </CenterModal>

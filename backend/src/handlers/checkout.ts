@@ -13,6 +13,7 @@ import { Prisma, type Coupon } from '@prisma/client';
 import { z } from 'zod';
 import {
 	capacityWeightG,
+	isClosedOn,
 	isOpenAt,
 	MAX_BOWL_QUANTITY,
 	MAX_CART_BOWLS,
@@ -226,7 +227,7 @@ export const createCheckout: APIGatewayProxyHandler = async (event) => {
 		// orders any time). Fail open — if the config read throws, log and carry on.
 		try {
 			const storeConfig = await readStoreConfig();
-			if (storeConfig.ordersPaused) return serviceUnavailable('ordersPaused');
+			if (isClosedOn(new Date(), storeConfig)) return serviceUnavailable('ordersPaused');
 			if (address !== undefined && !isOpenAt(new Date(), storeConfig.weeklyHours))
 				return serviceUnavailable('storeClosed');
 		} catch (configError) {
