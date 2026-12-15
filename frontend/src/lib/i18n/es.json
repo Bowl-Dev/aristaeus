@@ -47,7 +47,8 @@
 			"Explora nuestro menú y conoce nuestras opciones mientras tanto.",
 			"¡Nos vemos muy pronto! Equipo alGramo. ☕"
 		],
-		"close": "Cerrar"
+		"close": "Cerrar",
+		"reopensOn": "Volvemos el {date}."
 	},
 	"customer": {
 		"returning": {
@@ -567,7 +568,9 @@
 				"open": "Abierta: se aplica el horario",
 				"paused": "Cerrada: no se aceptan pedidos",
 				"close": "Cerrar tienda",
-				"reopen": "Abrir tienda"
+				"reopen": "Abrir tienda",
+				"scheduled": "Cierre programado (desde {date})",
+				"expired": "Cierre vencido: se aplica el horario"
 			},
 			"hours": {
 				"title": "Horario semanal (hora Bogotá)",
@@ -578,6 +581,14 @@
 				"to": "Hasta",
 				"save": "Guardar horario",
 				"saving": "Guardando…"
+			},
+			"closure": {
+				"message": "Mensaje para los clientes",
+				"placeholder": "Vacío: se muestra el mensaje por defecto (\"Estamos preparando algo increíble…\")",
+				"from": "Desde",
+				"until": "Hasta",
+				"hint": "Fechas opcionales e incluidas. Sin fechas, la tienda queda cerrada hasta que la abras.",
+				"save": "Guardar cierre"
 			}
 		}
 	},

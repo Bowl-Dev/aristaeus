@@ -47,7 +47,8 @@
 			"Explore our menu and discover our options in the meantime.",
 			"See you very soon! The alGramo team. ☕"
 		],
-		"close": "Close"
+		"close": "Close",
+		"reopensOn": "We're back on {date}."
 	},
 	"customer": {
 		"returning": {
@@ -567,7 +568,9 @@
 				"open": "Open: service hours apply",
 				"paused": "Closed: no orders accepted",
 				"close": "Close store",
-				"reopen": "Open store"
+				"reopen": "Open store",
+				"scheduled": "Closure scheduled (from {date})",
+				"expired": "Closure expired: service hours apply"
 			},
 			"hours": {
 				"title": "Weekly hours (Bogotá time)",
@@ -578,6 +581,14 @@
 				"to": "To",
 				"save": "Save hours",
 				"saving": "Saving…"
+			},
+			"closure": {
+				"message": "Message for customers",
+				"placeholder": "Empty: the default message is shown (\"We're cooking up something amazing…\")",
+				"from": "From",
+				"until": "Until",
+				"hint": "Optional, inclusive dates. With no dates the store stays closed until you open it.",
+				"save": "Save closure"
 			}
 		}
 	},

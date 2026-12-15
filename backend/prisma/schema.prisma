@@ -230,11 +230,16 @@ model OrderItem {
 // ============================================
 
 model StoreConfig {
-  id           Int      @id @default(1)
-  ordersPaused Boolean  @default(false) @map("orders_paused")
+  id             Int       @id @default(1)
+  ordersPaused   Boolean   @default(false) @map("orders_paused")
   /// WeeklyHours (see @aristaeus/shared). Null = DEFAULT_WEEKLY_HOURS.
-  weeklyHours  Json?    @map("weekly_hours")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+  weeklyHours    Json?     @map("weekly_hours")
+  /// ENG-175 temporary closure: shown to customers while paused. Null = default text.
+  closureMessage String?   @map("closure_message")
+  /// Optional inclusive Bogotá date range limiting ordersPaused. Null = open-ended.
+  closedFrom     DateTime? @map("closed_from") @db.Date
+  closedUntil    DateTime? @map("closed_until") @db.Date
+  updatedAt      DateTime  @updatedAt @map("updated_at")
 
   @@map("store_config")
 }

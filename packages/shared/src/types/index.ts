@@ -430,6 +430,11 @@ export type WeeklyHours = Record<string, [string, string][]>;
 export interface StoreConfigResponse {
 	ordersPaused: boolean;
 	weeklyHours: WeeklyHours;
+	/** Temporary closure (ENG-175). Empty/null message = default i18n text. */
+	closureMessage: string | null;
+	/** Bogotá dates YYYY-MM-DD, both inclusive, both optional. */
+	closedFrom: string | null;
+	closedUntil: string | null;
 }
 
 const WEEKDAY: [string, string][] = [
@@ -459,4 +464,19 @@ export function isOpenAt(now: Date, hours: WeeklyHours): boolean {
 	const bogota = bogotaTime(now);
 	const hhmm = bogota.toISOString().slice(11, 16);
 	return (hours[bogota.getUTCDay()] ?? []).some(([start, end]) => start <= hhmm && hhmm < end);
+}
+
+/** Bogotá calendar date of `now`, YYYY-MM-DD. */
+export const bogotaDate = (now: Date) => bogotaTime(now).toISOString().slice(0, 10);
+
+type Closure = Pick<StoreConfigResponse, 'ordersPaused' | 'closedFrom' | 'closedUntil'>;
+
+/** ENG-175: closed iff paused and today (Bogotá) is inside the optional inclusive date range. */
+export function isClosedOn(now: Date, c: Closure): boolean {
+	const today = bogotaDate(now);
+	return (
+		c.ordersPaused &&
+		(!c.closedFrom || today >= c.closedFrom) &&
+		(!c.closedUntil || today <= c.closedUntil)
+	);
 }

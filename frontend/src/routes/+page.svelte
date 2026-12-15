@@ -6,8 +6,10 @@
 		type BowlSize,
 		type PickupPoint,
 		type WeeklyHours,
+		type StoreConfigResponse,
 		MAX_CART_BOWLS,
-		isOpenAt
+		isOpenAt,
+		isClosedOn
 	} from '$lib/types';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { getIngredients, getMenus, getConfig, getPickupPoints, ApiError } from '$lib/api/client';
@@ -36,8 +38,9 @@
 	>('landing');
 	let showLandingModal = $state(false);
 
-	// Service-paused state (fail-open: stays false unless backend says otherwise)
-	let ordersPaused = $state(false);
+	// Service-paused state (fail-open: null config = open). Derived from `now` (declared
+	// below) so a dated closure (ENG-175) starts and ends without a reload.
+	let config = $state<StoreConfigResponse | null>(null);
 	let showPauseModal = $state(false);
 
 	// Outside service hours (ENG-117): delivery is blocked, browsing and pickup are not.
@@ -45,6 +48,15 @@
 	// tab crosses opening/closing time without a reload.
 	let weeklyHours = $state<WeeklyHours | null>(null);
 	let now = $state(new Date());
+	const ordersPaused = $derived(config !== null && isClosedOn(now, config));
+	// The day after closedUntil, for "Volvemos el …".
+	const reopensOn = $derived(
+		config?.closedUntil
+			? new Date(Date.parse(`${config.closedUntil}T00:00:00Z`) + 86_400_000)
+					.toISOString()
+					.slice(0, 10)
+			: null
+	);
 	const storeClosed = $derived(weeklyHours !== null && !isOpenAt(now, weeklyHours));
 	let showClosedModal = $state(false);
 	// Dismissing the closed modal opened from "Ordena" carries on to the landing modal.
@@ -106,12 +118,11 @@
 	// blocks the app. Runs independently of ingredient loading.
 	async function loadConfig() {
 		try {
-			const config = await getConfig();
-			ordersPaused = config.ordersPaused;
+			config = await getConfig();
 			weeklyHours = config.weeklyHours;
 			if (ordersPaused) showPauseModal = true;
 		} catch {
-			ordersPaused = false;
+			config = null;
 		}
 	}
 
@@ -305,7 +316,11 @@
 {/if}
 
 {#if showPauseModal}
-	<PauseModal onDismiss={() => (showPauseModal = false)} />
+	<PauseModal
+		message={config?.closureMessage}
+		{reopensOn}
+		onDismiss={() => (showPauseModal = false)}
+	/>
 {/if}
 
 {#if showClosedModal}
