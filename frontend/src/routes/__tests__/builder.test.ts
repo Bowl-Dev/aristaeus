@@ -35,7 +35,7 @@ vi.mock('$lib/api/client', () => ({
 	ApiError: FakeApiError
 }));
 
-import Page from '../+page.svelte';
+import Page from '../builder/+page.svelte';
 
 const rice: Ingredient = {
 	id: 1,
@@ -81,7 +81,7 @@ function findButton(container: HTMLElement, match: RegExp): HTMLButtonElement | 
 	);
 }
 
-describe('/ +page (view state machine)', () => {
+describe('/builder +page (view state machine)', () => {
 	beforeEach(async () => {
 		getIngredientsMock.mockReset();
 		getMenusMock.mockReset();
@@ -104,6 +104,14 @@ describe('/ +page (view state machine)', () => {
 		getMenusMock.mockResolvedValue([]);
 		const { container } = render(Page);
 		await waitFor(() => expect(findButton(container, /Ordena ahora/)).toBeTruthy());
+	});
+
+	it('opens the landing modal on arrival, since the apex CTA was already tapped', async () => {
+		getIngredientsMock.mockResolvedValue([]);
+		getMenusMock.mockResolvedValue([]);
+		const { container } = render(Page);
+		await waitFor(() => expect(container.textContent).toContain('Arma tu bowl'));
+		expect(container.textContent).toContain('Menú');
 	});
 
 	it('opens the landing modal when the CTA is clicked', async () => {

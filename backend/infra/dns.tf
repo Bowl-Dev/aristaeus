@@ -19,11 +19,17 @@ locals {
   # True when this environment sits at the zone apex. Only the apex gets a www record.
   is_apex = var.domain_name == var.hosted_zone_name
 
-  site_domain  = var.domain_name
-  www_domain   = "www.${var.domain_name}"
-  admin_domain = "admin.${var.domain_name}"
+  site_domain    = var.domain_name
+  www_domain     = "www.${var.domain_name}"
+  admin_domain   = "admin.${var.domain_name}"
+  builder_domain = "builder.${var.domain_name}"
 
-  site_aliases  = local.is_apex ? [local.site_domain, local.www_domain] : [local.site_domain]
+  # The ordering flow (builder.<domain>) is the same build as the apex, so it rides the
+  # site distribution. The frontend's reroute hook maps builder.<domain>/ to /builder.
+  site_aliases = concat(
+    local.is_apex ? [local.site_domain, local.www_domain] : [local.site_domain],
+    [local.builder_domain]
+  )
   admin_aliases = var.admin_dns_enabled ? [local.admin_domain] : []
 }
 
@@ -133,6 +139,19 @@ resource "aws_route53_record" "www_aaaa" {
   zone_id = local.zone_id
   name    = local.www_domain
   type    = "AAAA"
+
+  alias {
+    name                   = aws_cloudfront_distribution.site.domain_name
+    zone_id                = aws_cloudfront_distribution.site.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+resource "aws_route53_record" "builder" {
+  for_each = toset(["A", "AAAA"])
+  zone_id  = local.zone_id
+  name     = local.builder_domain
+  type     = each.key
 
   alias {
     name                   = aws_cloudfront_distribution.site.domain_name

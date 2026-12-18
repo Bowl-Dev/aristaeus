@@ -65,6 +65,10 @@ jobs:
           # CloudFront proxies /api/* to API Gateway on the same origin.
           # The API client already adds the /api prefix to each endpoint.
           VITE_API_URL: ''
+          # The apex is the landing page; "Ordena ahora" sends visitors to the builder host.
+          VITE_BUILDER_URL: https://builder.algramo.app
+          # The admin host's links back to the customer site.
+          VITE_SITE_URL: https://algramo.app
         run: npm run build
 
       - name: Configure AWS credentials

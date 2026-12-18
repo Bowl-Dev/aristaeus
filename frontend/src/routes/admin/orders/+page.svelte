@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SITE_URL } from '$lib/constants';
 	import {
 		listOrders,
 		updateOrderStatus,
@@ -256,12 +257,15 @@
 					>
 						{$_('admin.hub.backToHub')}
 					</a>
+					<!-- SITE_URL is another host in production, not app navigation. -->
+					<!-- eslint-disable svelte/no-navigation-without-resolve -->
 					<a
-						href={resolve('/')}
+						href={SITE_URL}
 						class="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
 					>
-						Back to Bowl Builder
+						Back to alGramo
 					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					<button
 						class="px-4 py-2 bg-gray-900 text-white rounded-xl text-sm font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50"
 						onclick={() => loadOrders()}

@@ -13,7 +13,8 @@
 			"fromScratch": "Arma tu bowl",
 			"menuIdeas": "Menú",
 			"cancel": "Cancelar"
-		}
+		},
+		"about": "Quiénes somos"
 	},
 	"menu": {
 		"title": "Menú sugerido",
@@ -315,7 +316,7 @@
 		"hub": {
 			"title": "Operaciones",
 			"subtitle": "Panel de Administración",
-			"backToApp": "Volver al Armador de Bowls",
+			"backToApp": "Volver a alGramo",
 			"backToHub": "Volver a Operaciones",
 			"comingSoon": "Próximamente",
 			"orders": {
@@ -757,6 +758,111 @@
 		"closed": {
 			"title": "Estamos cerrados en este momento.",
 			"body": "Recibimos pedidos a domicilio en nuestro horario de servicio. Puedes seguir explorando el menú y armando tu bowl, o pedir para recoger en campus."
+		}
+	},
+	"about": {
+		"back": "Volver",
+		"hero": {
+			"eyebrow": "NOSOTROS",
+			"title": ["Comer", "a tu medida."],
+			"body": "En alGramo creemos que tu comida debería adaptarse a ti, no al revés. Por eso creamos bowls donde tú eliges los ingredientes, las cantidades y los gramos que quieres."
+		},
+		"cta": "Arma tu bowl",
+		"who": {
+			"eyebrow": "QUIÉNES SOMOS",
+			"title": ["Una idea sencilla,", "hecha comida."],
+			"body": [
+				"alGramo nació de una idea sencilla: hacer que comer bien fuera más flexible, transparente y personal.",
+				"Queríamos crear una alternativa donde cada persona pudiera decidir realmente qué comer y cuánto comer, sin depender de porciones predeterminadas."
+			],
+			"imageAlt": "Preparación de un bowl alGramo"
+		},
+		"purpose": {
+			"eyebrow": "NUESTRO PROPÓSITO",
+			"title": ["Una comida que", "se adapta a ti."],
+			"items": [
+				{
+					"icon": "🥗",
+					"title": "Tú eliges",
+					"body": "Combina los ingredientes que quieras."
+				},
+				{
+					"icon": "⚖️",
+					"title": "Tú decides cuánto",
+					"body": "Elige las cantidades según tu hambre, tus objetivos o simplemente lo que te provoca."
+				},
+				{
+					"icon": "🌱",
+					"title": "Menos desperdicio",
+					"body": "Preparar lo que realmente quieres también significa evitar porciones innecesarias."
+				}
+			],
+			"tags": ["Personalización", "Transparencia", "Menos desperdicio"]
+		},
+		"why": {
+			"eyebrow": "¿POR QUÉ \"ALGRAMO\"?",
+			"title": ["Porque cada", "gramo cuenta."],
+			"body": "En lugar de obligarte a elegir entre tamaños o combinaciones predeterminadas, en alGramo tú construyes tu bowl según las cantidades que quieres. Nosotros calculamos el precio a partir de tu elección.",
+			"steps": [
+				{
+					"title": "Elige",
+					"body": "Los ingredientes que quieras"
+				},
+				{
+					"title": "Personaliza",
+					"body": "Los gramos exactos"
+				},
+				{
+					"title": "Pide",
+					"body": "Nosotros lo preparamos"
+				},
+				{
+					"title": "Disfruta",
+					"body": "Tu bowl, a tu manera"
+				}
+			]
+		},
+		"business": {
+			"eyebrow": "PARA EMPRESAS",
+			"title": "¿Un almuerzo de equipo, evento o reunión? También somos alGramo.",
+			"imageAlt": "Bowls alGramo para empresas",
+			"body": [
+				"Llevamos la experiencia alGramo a empresas, oficinas y eventos.",
+				"Podemos preparar bowls personalizados para reuniones, almuerzos de equipo, eventos corporativos y otras ocasiones, adaptándonos al número de personas y a las necesidades del grupo."
+			],
+			"tags": ["Almuerzos de equipo", "Eventos", "Reuniones"],
+			"cta": "Organiza tu próximo almuerzo",
+			"whatsapp": "Hola alGramo, quiero organizar un almuerzo para mi equipo."
+		},
+		"campus": {
+			"eyebrow": "UNIVERSIDADES",
+			"title": ["Tu bowl llega", "a tu campus."],
+			"body": "Pide hoy y recibe mañana en el punto de recogida de tu universidad. Sin costo de envío, sin complicaciones.",
+			"steps": [
+				{
+					"icon": "📱",
+					"title": "Ordena hoy",
+					"body": "Arma tu bowl antes de las 10 pm."
+				},
+				{
+					"icon": "🌙",
+					"title": "Lo preparamos",
+					"body": "Durante la noche alistamos tu pedido fresco."
+				},
+				{
+					"icon": "📍",
+					"title": "Recógelo mañana",
+					"body": "Pasa por el punto de recogida en tu campus."
+				}
+			],
+			"freeTitle": "Sin costo de envío",
+			"freeBody": "Recogida gratuita en los puntos asignados dentro del campus.",
+			"cta": "¿Está mi universidad? Escríbenos",
+			"whatsapp": "Hola alGramo, ¿tienen punto de recogida en mi universidad?"
+		},
+		"closing": {
+			"title": ["Tu comida.", "Tus cantidades.", "A tu manera."],
+			"body": "Porque creemos que comer bien empieza por poder elegir."
 		}
 	}
 }

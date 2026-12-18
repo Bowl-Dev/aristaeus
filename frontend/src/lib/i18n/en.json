@@ -13,7 +13,8 @@
 			"fromScratch": "Build your bowl",
 			"menuIdeas": "Menu",
 			"cancel": "Cancel"
-		}
+		},
+		"about": "About us"
 	},
 	"menu": {
 		"title": "Suggested Menu",
@@ -315,7 +316,7 @@
 		"hub": {
 			"title": "Operations",
 			"subtitle": "Admin Dashboard",
-			"backToApp": "Back to Bowl Builder",
+			"backToApp": "Back to alGramo",
 			"backToHub": "Back to Operations",
 			"comingSoon": "Coming soon",
 			"orders": {
@@ -757,6 +758,111 @@
 		"closed": {
 			"title": "We're closed right now.",
 			"body": "We take delivery orders during service hours. You can keep browsing the menu and building your bowl, or order for campus pickup."
+		}
+	},
+	"about": {
+		"back": "Back",
+		"hero": {
+			"eyebrow": "ABOUT US",
+			"title": ["Eat", "your way."],
+			"body": "At alGramo we believe your food should adapt to you, not the other way around. That is why we make bowls where you choose the ingredients, the amounts and the grams you want."
+		},
+		"cta": "Build your bowl",
+		"who": {
+			"eyebrow": "WHO WE ARE",
+			"title": ["A simple idea,", "made into food."],
+			"body": [
+				"alGramo was born from a simple idea: making eating well more flexible, transparent and personal.",
+				"We wanted an alternative where everyone could truly decide what to eat and how much, without depending on preset portions."
+			],
+			"imageAlt": "An alGramo bowl being prepared"
+		},
+		"purpose": {
+			"eyebrow": "OUR PURPOSE",
+			"title": ["A meal that", "adapts to you."],
+			"items": [
+				{
+					"icon": "🥗",
+					"title": "You choose",
+					"body": "Combine the ingredients you want."
+				},
+				{
+					"icon": "⚖️",
+					"title": "You decide how much",
+					"body": "Pick amounts to match your hunger, your goals or simply what you feel like."
+				},
+				{
+					"icon": "🌱",
+					"title": "Less waste",
+					"body": "Preparing what you really want also means avoiding unnecessary portions."
+				}
+			],
+			"tags": ["Personalization", "Transparency", "Less waste"]
+		},
+		"why": {
+			"eyebrow": "WHY \"ALGRAMO\"?",
+			"title": ["Because every", "gram counts."],
+			"body": "Instead of making you choose between preset sizes or combinations, at alGramo you build your bowl with the amounts you want. We price it from your choice.",
+			"steps": [
+				{
+					"title": "Choose",
+					"body": "The ingredients you want"
+				},
+				{
+					"title": "Customize",
+					"body": "The exact grams"
+				},
+				{
+					"title": "Order",
+					"body": "We prepare it"
+				},
+				{
+					"title": "Enjoy",
+					"body": "Your bowl, your way"
+				}
+			]
+		},
+		"business": {
+			"eyebrow": "FOR COMPANIES",
+			"title": "A team lunch, event or meeting? We are alGramo too.",
+			"imageAlt": "alGramo bowls for companies",
+			"body": [
+				"We bring the alGramo experience to companies, offices and events.",
+				"We can prepare custom bowls for meetings, team lunches, corporate events and other occasions, adapting to the number of people and the needs of the group."
+			],
+			"tags": ["Team lunches", "Events", "Meetings"],
+			"cta": "Plan your next lunch",
+			"whatsapp": "Hi alGramo, I want to plan a lunch for my team."
+		},
+		"campus": {
+			"eyebrow": "UNIVERSITIES",
+			"title": ["Your bowl comes", "to your campus."],
+			"body": "Order today and pick it up tomorrow at your university pickup point. No delivery fee, no hassle.",
+			"steps": [
+				{
+					"icon": "📱",
+					"title": "Order today",
+					"body": "Build your bowl before 10 pm."
+				},
+				{
+					"icon": "🌙",
+					"title": "We prepare it",
+					"body": "Overnight we get your order ready, fresh."
+				},
+				{
+					"icon": "📍",
+					"title": "Pick it up tomorrow",
+					"body": "Stop by the pickup point on your campus."
+				}
+			],
+			"freeTitle": "No delivery fee",
+			"freeBody": "Free pickup at the assigned points on campus.",
+			"cta": "Is my university in? Message us",
+			"whatsapp": "Hi alGramo, do you have a pickup point at my university?"
+		},
+		"closing": {
+			"title": ["Your food.", "Your amounts.", "Your way."],
+			"body": "Because we believe eating well starts with being able to choose."
 		}
 	}
 }
