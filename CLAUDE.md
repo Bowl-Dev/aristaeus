@@ -112,16 +112,22 @@ aristaeus/
 │   │   │   ├── api/
 │   │   │   │   └── client.ts          # API client for AWS backend
 │   │   │   ├── components/
-│   │   │   │   ├── LandingView.svelte # Landing page (Build Bowl / Choose Menu buttons)
-│   │   │   │   ├── MenuView.svelte    # Pre-configured menu cards
-│   │   │   │   ├── BowlIngredients.svelte # Ingredient picker by category
-│   │   │   │   ├── OrderSummary.svelte    # Bowl review with quantity controls
-│   │   │   │   ├── CustomerForm.svelte    # Colombian address + contact form
-│   │   │   │   ├── Footer.svelte          # Footer component
+│   │   │   │   ├── Landing.svelte         # "Ordena ahora" hero (apex, and builder's first view)
+│   │   │   │   ├── LandingModal.svelte    # Menú / Arma tu bowl choice
+│   │   │   │   ├── Menu.svelte, MenuCard.svelte # Pre-configured menu cards
+│   │   │   │   ├── Size.svelte            # Bowl size picker
+│   │   │   │   ├── Builder.svelte         # Ingredient picker by category
+│   │   │   │   ├── Cart.svelte            # Cart with quantity / edit / remove
+│   │   │   │   ├── Fulfillment.svelte     # Pickup point vs delivery choice
+│   │   │   │   ├── Delivery.svelte        # Address + contact form, quote, checkout
+│   │   │   │   ├── Pickup.svelte          # Pickup checkout
+│   │   │   │   ├── PauseModal.svelte      # Store paused / closed notice
+│   │   │   │   ├── Footer.svelte
+│   │   │   │   ├── atoms/, molecules/, organisms/, templates/ # Shared building blocks (Button, BottomSheet, …)
 │   │   │   │   └── __tests__/             # Component unit tests
-│   │   │   ├── utils/
-│   │   │   │   ├── labelGenerator.ts      # PDF label generation (jspdf)
+│   │   │   ├── utils/                     # cart, checkout, coupons, labelGenerator (jspdf), …
 │   │   │   │   └── __tests__/             # Utility unit tests
+│   │   │   ├── constants.ts               # WhatsApp/Nequi numbers, BUILDER_URL, SITE_URL
 │   │   │   ├── types/                 # Frontend-specific types
 │   │   │   └── i18n/                  # Internationalization (en.json, es.json)
 │   │   └── app.d.ts
