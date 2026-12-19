@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SITE_URL } from '$lib/constants';
 	import { resolve } from '$app/paths';
 	import { _ } from 'svelte-i18n';
 
@@ -53,12 +54,15 @@
 					<p class="text-sm text-gray-500 mt-1">{$_('admin.hub.subtitle')}</p>
 				</div>
 				<div>
+					<!-- SITE_URL is another host in production, not app navigation. -->
+					<!-- eslint-disable svelte/no-navigation-without-resolve -->
 					<a
-						href={resolve('/')}
+						href={SITE_URL}
 						class="inline-block px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
 					>
 						{$_('admin.hub.backToApp')}
 					</a>
+					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				</div>
 			</div>
 		</header>

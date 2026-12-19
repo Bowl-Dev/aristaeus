@@ -17,18 +17,28 @@ The earlier robot subsystem in this repo (removed 2026-09-17) never connected to
 ## Architecture
 
 ```
-┌─────────────────────┐         ┌──────────────────────────────────┐
-│   GitHub Pages      │         │           AWS                    │
-│   (Static Frontend) │  HTTPS  │                                  │
-│                     │ ──────► │  API Gateway → Lambda → RDS      │
-│   SvelteKit         │         │              (Prisma)            │
-│   adapter-static    │         │         (Terraform)              │
-└─────────────────────┘         └──────────────────────────────────┘
+Browser ──► CloudFront ──┬── /*      → S3 (SvelteKit adapter-static build)
+                         └── /api/*  → API Gateway → Lambda → RDS (Prisma)
 ```
+
+Everything is in AWS and managed by Terraform. One frontend build serves three hosts:
+
+| Host                  | Shows at `/`                                    | CloudFront distribution           |
+| --------------------- | ----------------------------------------------- | --------------------------------- |
+| `algramo.app`         | Landing ("Ordena ahora" + "Quiénes somos" link) | `site` (also `www.`, 301 to apex) |
+| `builder.algramo.app` | Ordering flow (`/builder`)                      | `site`                            |
+| `admin.algramo.app`   | Admin hub (`/admin`)                            | `admin`, DNS off (see below)      |
+
+- `frontend/src/hooks.ts` (`reroute`) maps only the root: `builder.*/` → `/builder`, `admin.*/` → `/admin`. Every other path (`/order`, `/privacy`, `/admin/orders`, …) means the same on every host.
+- Each distribution proxies `/api/*` to API Gateway, so the browser calls the API on its own origin (no CORS).
+- The site router CloudFront function 404s `/admin*` on the public hosts.
+- **admin.algramo.app stays off** (`admin_dns_enabled = false`) until the orders API has authentication. Reach the admin through the admin distribution's CloudFront domain until then.
+- Cross-host links use build-time URLs: `BUILDER_URL` (`VITE_BUILDER_URL`) and `SITE_URL` (`VITE_SITE_URL`) in `frontend/src/lib/constants.ts`. Locally they fall back to `/builder` and `/`.
+- DNS: one Route 53 zone, one ACM certificate per environment for `<domain>` + `*.<domain>`, so a new subdomain needs no certificate work.
 
 ### Why This Architecture?
 
-- **GitHub Pages**: Free hosting, no domain commitment needed for early development
+- **S3 + CloudFront**: static hosting on our own domain, with `/api` on the same origin
 - **AWS Lambda + API Gateway**: Serverless, pay-per-use, scales automatically
 - **Terraform**: Infrastructure as code for AWS deployments
 - **RDS PostgreSQL**: a single managed PostgreSQL instance (`aristaeus-db`), Prisma support
@@ -42,7 +52,7 @@ The earlier robot subsystem in this repo (removed 2026-09-17) never connected to
 - **Frontend UI:** TailwindCSS 4.x + Skeleton UI 4.x component library
 - **Frontend i18n:** svelte-i18n (English + Spanish)
 - **Frontend PDF:** jspdf (label generation)
-- **Frontend Deployment:** GitHub Pages (static adapter)
+- **Frontend Deployment:** S3 + CloudFront (static adapter), one build for apex/builder/admin hosts
 - **Backend:** AWS Lambda + API Gateway (deployed via Terraform)
 - **Infrastructure:** Terraform
 - **Local Development:** Express dev server wrapping Lambda handlers
@@ -88,26 +98,36 @@ aristaeus/
 │   ├── .env.hosted.example            # Template for hosted backend URL
 │   ├── src/
 │   │   ├── routes/
-│   │   │   ├── +page.svelte           # Main bowl builder (3-view: landing/menu/builder)
+│   │   │   ├── +page.svelte           # Landing (algramo.app): "Ordena ahora" + "Quiénes somos" link
 │   │   │   ├── +layout.svelte         # Layout wrapper
 │   │   │   ├── +layout.ts             # Static rendering config
-│   │   │   ├── admin/orders/          # Admin orders list + status management
+│   │   │   ├── builder/               # Ordering flow (builder.algramo.app): menu/size/builder/cart/checkout
+│   │   │   ├── nosotros/              # "Quiénes somos" about page (ENG-125)
+│   │   │   ├── order/                 # Order received page (/order?c=<checkoutId>)
+│   │   │   ├── admin/                 # Admin hub (admin.algramo.app) + orders, coupons, pickup-points, store
 │   │   │   ├── privacy/               # Law 1581 privacy policy
 │   │   │   └── privacy/delete/        # User data deletion request form
+│   │   ├── hooks.ts                   # reroute: host root → /builder or /admin
 │   │   ├── lib/
 │   │   │   ├── api/
 │   │   │   │   └── client.ts          # API client for AWS backend
 │   │   │   ├── components/
-│   │   │   │   ├── LandingView.svelte # Landing page (Build Bowl / Choose Menu buttons)
-│   │   │   │   ├── MenuView.svelte    # Pre-configured menu cards
-│   │   │   │   ├── BowlIngredients.svelte # Ingredient picker by category
-│   │   │   │   ├── OrderSummary.svelte    # Bowl review with quantity controls
-│   │   │   │   ├── CustomerForm.svelte    # Colombian address + contact form
-│   │   │   │   ├── Footer.svelte          # Footer component
+│   │   │   │   ├── Landing.svelte         # "Ordena ahora" hero (apex, and builder's first view)
+│   │   │   │   ├── LandingModal.svelte    # Menú / Arma tu bowl choice
+│   │   │   │   ├── Menu.svelte, MenuCard.svelte # Pre-configured menu cards
+│   │   │   │   ├── Size.svelte            # Bowl size picker
+│   │   │   │   ├── Builder.svelte         # Ingredient picker by category
+│   │   │   │   ├── Cart.svelte            # Cart with quantity / edit / remove
+│   │   │   │   ├── Fulfillment.svelte     # Pickup point vs delivery choice
+│   │   │   │   ├── Delivery.svelte        # Address + contact form, quote, checkout
+│   │   │   │   ├── Pickup.svelte          # Pickup checkout
+│   │   │   │   ├── PauseModal.svelte      # Store paused / closed notice
+│   │   │   │   ├── Footer.svelte
+│   │   │   │   ├── atoms/, molecules/, organisms/, templates/ # Shared building blocks (Button, BottomSheet, …)
 │   │   │   │   └── __tests__/             # Component unit tests
-│   │   │   ├── utils/
-│   │   │   │   ├── labelGenerator.ts      # PDF label generation (jspdf)
+│   │   │   ├── utils/                     # cart, checkout, coupons, labelGenerator (jspdf), …
 │   │   │   │   └── __tests__/             # Utility unit tests
+│   │   │   ├── constants.ts               # WhatsApp/Nequi numbers, BUILDER_URL, SITE_URL
 │   │   │   ├── types/                 # Frontend-specific types
 │   │   │   └── i18n/                  # Internationalization (en.json, es.json)
 │   │   └── app.d.ts
@@ -131,6 +151,10 @@ aristaeus/
 │   │   ├── iam.tf                     # IAM roles and policies
 │   │   ├── variables.tf               # Terraform variables
 │   │   ├── outputs.tf                 # Terraform outputs
+│   │   ├── cloudfront.tf              # site + admin distributions, /api proxy
+│   │   ├── dns.tf                     # Route 53 records (apex, www, builder, admin) + ACM
+│   │   ├── s3_web.tf                  # Private bucket for the frontend build
+│   │   ├── functions/                 # CloudFront functions (site router)
 │   │   └── backend.tf                 # Terraform backend config (S3 + DynamoDB)
 │   ├── scripts/
 │   │   └── build-lambda.sh            # Lambda build script (local + CI)
@@ -164,7 +188,7 @@ aristaeus/
     └── workflows/
         ├── lint.yml                   # Linting & formatting checks
         ├── firmware.yml               # PlatformIO build of every board + native tests
-        ├── deploy-frontend.yml        # GitHub Pages deployment
+        ├── deploy-frontend.yml        # Frontend build → S3 + CloudFront invalidation
         └── deploy-backend.yml         # Backend deployment via Terraform
 ```
 
@@ -213,11 +237,11 @@ aristaeus/
   - Returning customer detection via phone lookup
   - User data deletion endpoint + `/privacy/delete` page
   - `/privacy` page with full policy text
-- **3-view frontend flow**: landing → (menu selection | bowl builder) → customer form
+- **Frontend flow**: algramo.app landing (or `/nosotros`) → builder.algramo.app: menu or size → builder → cart → pickup/delivery → `/order`
 - **Prisma database schema** with PostgreSQL
 - **Terraform infrastructure** for AWS deployment
 - **CI/CD Pipelines**
-  - GitHub Actions for frontend deployment to GitHub Pages
+  - GitHub Actions for frontend deployment to S3 + CloudFront
   - GitHub Actions for backend deployment via Terraform
 - **Express dev server** for local development
 
@@ -278,7 +302,9 @@ pending → preparing → ready → completed
 
 ### Frontend Code (`@aristaeus/frontend`)
 
-- Main bowl builder: `frontend/src/routes/+page.svelte`
+- Landing: `frontend/src/routes/+page.svelte`
+- Ordering flow (bowl builder): `frontend/src/routes/builder/+page.svelte`
+- Host routing: `frontend/src/hooks.ts`
 - API client: `frontend/src/lib/api/client.ts`
 - Components: `frontend/src/lib/components/`
 - Static config: `frontend/src/routes/+layout.ts`
@@ -372,7 +398,7 @@ npm run db:setup               # Push schema + seed (shortcut)
 ### Building & Deployment
 
 ```bash
-# Frontend build (for GitHub Pages)
+# Frontend build (static files in frontend/build)
 npm run build
 
 # Build Lambda package for AWS deployment
@@ -469,20 +495,11 @@ Full schema: See `backend/prisma/schema.prisma`
 
 ## Deployment Guide
 
-### GitHub Pages (Frontend)
+### Frontend (S3 + CloudFront)
 
-1. **Automatic:** Push to `main` branch triggers GitHub Actions workflow
-2. **Manual:**
-
-   ```bash
-   cd frontend
-   npm run deploy:gh-pages
-   ```
-
-3. **GitHub Settings:**
-   - Go to repo Settings → Pages
-   - Source: GitHub Actions
-   - Set `VITE_API_URL` in repo variables
+1. **Automatic:** a push to `main` that touches `frontend/**` runs `deploy-frontend.yml`. It builds once with `VITE_API_URL=''` (same-origin `/api`), `VITE_BUILDER_URL=https://builder.algramo.app` and `VITE_SITE_URL=https://algramo.app`, syncs `frontend/build` to the web bucket, and invalidates both distributions.
+2. **Repo settings:** variables `AWS_REGION`, `WEB_BUCKET`, `SITE_DISTRIBUTION_ID`, `ADMIN_DISTRIBUTION_ID` (from `terraform output`); secret `AWS_ROLE_ARN`.
+3. **New host or alias:** add it in `backend/infra/dns.tf` (alias on a distribution + A/AAAA records), map its root in `frontend/src/hooks.ts`, and `terraform apply` before the frontend that links to it deploys.
 
 ### AWS (Backend via Terraform)
 
@@ -519,10 +536,7 @@ Full schema: See `backend/prisma/schema.prisma`
    terraform apply
    ```
 
-4. **Update frontend:**
-   - Get API Gateway URL from Terraform output: `terraform output api_gateway_url`
-   - Set `VITE_API_URL` to the API Gateway URL
-   - Rebuild and deploy frontend
+4. **Frontend:** nothing to update. CloudFront proxies `/api/*` to the API Gateway that Terraform created.
 
 ---
 
@@ -559,20 +573,21 @@ curl -X POST http://localhost:3000/api/orders -H "Content-Type: application/json
 
 ## Version History
 
-| Date       | Version | Changes                                                                                                          |
-| ---------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2025-12-02 | 1.0     | Initial CLAUDE.md creation                                                                                       |
-| 2025-12-14 | 1.1     | Converted to npm workspaces monorepo, added `@aristaeus/shared` package                                          |
-| 2025-12-14 | 2.0     | Added serverless backend (Lambda + Prisma), GitHub Pages deployment                                              |
-| 2025-12-15 | 2.1     | Migrated from Serverless Framework to Terraform, added Express dev server                                        |
-| 2026-01-09 | 3.0     | **MVP Complete** - Connected frontend to backend, admin orders page, all endpoints deployed                      |
-| 2026-02-03 | 3.1     | Added ESLint + Prettier linting, Husky pre-commit hooks, CI lint checks                                          |
-| 2026-02-21 | 3.2     | Added deployment checklist, lessons learned from checkPhone endpoint deployment                                  |
-| 2026-03-26 | 3.3     | Menu system, pricing logic, Law 1581 compliance (users/privacy), 3-view UI, bowl sizes 250/450/600               |
-| 2026-09-17 | 4.0     | Removed the robot subsystem and the v1 grid delivery fallback; folded the separate spec docs into this file      |
-| 2026-09-27 | 4.1     | Wompi in-app checkout (Checkout model, webhook, /order page), coupons + /admin/coupons, removed POST /api/orders |
-| 2026-10-15 | 4.2     | Wompi held back (orders go straight to pending); delivery fee = point estimate + disclaimer; coupon edit/delete  |
-| 2026-11-24 | 4.3     | Imported MachineControllerOS into `firmware/` (history kept, secrets scrubbed), cleanup, firmware CI + agent     |
+| Date       | Version | Changes                                                                                                                          |
+| ---------- | ------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 2025-12-02 | 1.0     | Initial CLAUDE.md creation                                                                                                       |
+| 2025-12-14 | 1.1     | Converted to npm workspaces monorepo, added `@aristaeus/shared` package                                                          |
+| 2025-12-14 | 2.0     | Added serverless backend (Lambda + Prisma), GitHub Pages deployment                                                              |
+| 2025-12-15 | 2.1     | Migrated from Serverless Framework to Terraform, added Express dev server                                                        |
+| 2026-01-09 | 3.0     | **MVP Complete** - Connected frontend to backend, admin orders page, all endpoints deployed                                      |
+| 2026-02-03 | 3.1     | Added ESLint + Prettier linting, Husky pre-commit hooks, CI lint checks                                                          |
+| 2026-02-21 | 3.2     | Added deployment checklist, lessons learned from checkPhone endpoint deployment                                                  |
+| 2026-03-26 | 3.3     | Menu system, pricing logic, Law 1581 compliance (users/privacy), 3-view UI, bowl sizes 250/450/600                               |
+| 2026-09-17 | 4.0     | Removed the robot subsystem and the v1 grid delivery fallback; folded the separate spec docs into this file                      |
+| 2026-09-27 | 4.1     | Wompi in-app checkout (Checkout model, webhook, /order page), coupons + /admin/coupons, removed POST /api/orders                 |
+| 2026-10-15 | 4.2     | Wompi held back (orders go straight to pending); delivery fee = point estimate + disclaimer; coupon edit/delete                  |
+| 2026-11-24 | 4.3     | Imported MachineControllerOS into `firmware/` (history kept, secrets scrubbed), cleanup, firmware CI + agent                     |
+| 2026-12-18 | 4.4     | Hosts split: apex landing, builder.algramo.app ordering flow, admin.algramo.app (DNS off); /nosotros page; docs off GitHub Pages |
 
 ---
 
@@ -631,6 +646,6 @@ When changing database operations (e.g., replacing `user.upsert` with `user.find
 
 ---
 
-**Last Updated:** 2026-11-24
+**Last Updated:** 2026-12-18
 **Project Status:** MVP Complete + Menu System + Delivery Estimation + Coupons
 **Current Phase:** Production
