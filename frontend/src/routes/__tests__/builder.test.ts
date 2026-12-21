@@ -294,7 +294,7 @@ describe('/builder +page (view state machine)', () => {
 				{
 					bowlSize: 450,
 					items: [{ ingredientId: 1, quantityGrams: 100 }],
-					includeCutlery: false,
+					includeCutlery: true,
 					quantity: 1
 				}
 			]);

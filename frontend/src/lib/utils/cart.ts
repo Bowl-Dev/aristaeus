@@ -13,7 +13,7 @@ export function addBowl(
 	bowls: BowlSnapshot[],
 	bowlSize: BowlSize,
 	items: Map<number, number> | ReadonlyMap<number, number>,
-	includeCutlery = false
+	includeCutlery = true
 ): BowlSnapshot[] {
 	if (bowls.length >= MAX_CART_BOWLS) return bowls;
 	return [...bowls, { bowlSize, items: new Map(items), quantity: 1, includeCutlery }];
@@ -47,7 +47,7 @@ export function replaceAt(
 	index: number,
 	bowlSize: BowlSize,
 	items: Map<number, number> | ReadonlyMap<number, number>,
-	includeCutlery = false
+	includeCutlery = true
 ): BowlSnapshot[] {
 	if (!bowls[index]) return bowls;
 	return bowls.map((b, i) =>

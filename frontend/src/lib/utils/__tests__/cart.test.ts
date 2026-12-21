@@ -21,13 +21,13 @@ describe('addBowl', () => {
 			bowlSize: 250,
 			items: new Map([[2, 50]]),
 			quantity: 1,
-			includeCutlery: false
+			includeCutlery: true
 		});
 	});
 
-	it('records the cutlery preference on the new bowl', () => {
-		const after = addBowl([], 450, new Map([[1, 100]]), true);
-		expect(after[0].includeCutlery).toBe(true);
+	it('defaults to cutlery and records an opt-out (ENG-183)', () => {
+		const after = addBowl([], 450, new Map([[1, 100]]), false);
+		expect(after[0].includeCutlery).toBe(false);
 	});
 
 	it('clones the items map (mutating the source map does not affect the snapshot)', () => {

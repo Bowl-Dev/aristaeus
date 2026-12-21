@@ -34,7 +34,7 @@
 		onUpsize,
 		isEditing = false,
 		cartFull = false,
-		includeCutlery = $bindable(false)
+		includeCutlery = $bindable(true)
 	}: {
 		ingredients: Ingredient[];
 		loading: boolean;
