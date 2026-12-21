@@ -87,7 +87,7 @@
 	// Bowl state
 	let selectedBowlSize = $state<BowlSize | null>(null);
 	let selectedItems = new SvelteMap<number, number>();
-	let includeCutlery = $state(false);
+	let includeCutlery = $state(true);
 
 	// Navigation breadcrumbs: track how the user entered Builder / Cart so the
 	// back button returns to the actual previous view instead of always Landing.
@@ -149,7 +149,7 @@
 	function clearSelection() {
 		selectedItems.clear();
 		selectedBowlSize = null;
-		includeCutlery = false;
+		includeCutlery = true;
 	}
 
 	// A menu bowl goes straight into the cart with its recipe (ENG-118); the
